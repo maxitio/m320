@@ -1,0 +1,93 @@
+@startuml BankSimulation_Transfer
+title Use Case: Transfer zwischen zwei Konten (D1 / BankSimulation)
+autonumber
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor Benutzer as user
+participant "Program" as prog
+participant "bank : Bank" as bank
+participant "vonKonto : Konto" as von
+participant "zuKonto : Konto" as zu
+participant "t1 : Transaktion" as t1
+participant "t2 : Transaktion" as t2
+
+user -> prog : Option "3" (Transfer) wählen
+activate prog
+
+prog -> prog : WaehleKonto(bank, "Quellkonto")
+activate prog
+prog -> bank : FindeKonto("CH01")
+activate bank
+bank --> prog : vonKonto
+deactivate bank
+prog --> prog : vonKonto
+deactivate prog
+
+prog -> prog : WaehleKonto(bank, "Zielkonto")
+activate prog
+prog -> bank : FindeKonto("CH02")
+activate bank
+bank --> prog : zuKonto
+deactivate bank
+prog --> prog : zuKonto
+deactivate prog
+
+prog -> prog : LeseBetrag(out betrag)
+activate prog
+prog --> prog : true (betrag)
+deactivate prog
+
+alt vonKonto != null && zuKonto != null && betrag gültig
+    prog -> von : UeberweisenAn(zuKonto, betrag)
+    activate von
+
+    alt empfaenger == null || empfaenger == this
+        von --> prog : false (Fehler)
+    else gültiger Empfänger
+        ' Aufruf innerhalb desselben Objekts (Self-Call)
+        von -> von : Abheben(betrag, "Transfer an ...")
+        activate von
+
+        alt betrag <= 0 || betrag > _kontostand
+            von --> von : false
+            von --> prog : false (zu wenig Guthaben)
+        else genug Guthaben
+            rnote over von : _kontostand -= betrag
+            create t1
+            von -> t1 : new Transaktion("Abhebung", -betrag, ...)
+            activate t1
+            t1 --> von : t1
+            deactivate t1
+            rnote over von : _history.Add(t1)
+            von --> von : true
+            deactivate von
+
+            von -> zu : Einzahlen(betrag, "Transfer von ...")
+            activate zu
+            rnote over zu : _kontostand += betrag
+            create t2
+            zu -> t2 : new Transaktion("Einzahlung", betrag, ...)
+            activate t2
+            t2 --> zu : t2
+            deactivate t2
+            rnote over zu : _history.Add(t2)
+            zu --> von : true
+            deactivate zu
+
+            von --> prog : true
+        end
+    end
+    deactivate von
+
+    alt Transfer == true
+        prog --> user : "Transfer erfolgreich durchgeführt."
+    else Transfer == false
+        prog --> user : Fehlermeldung
+    end
+else Konto fehlt / ungültiger Betrag
+    prog --> user : Fehlermeldung
+end
+
+deactivate prog
+@enduml

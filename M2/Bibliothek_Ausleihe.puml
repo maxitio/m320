@@ -1,0 +1,96 @@
+@startuml Bibliothek_Ausleihe
+title Use Case: Medium ausleihen & ausgeliehene Medien anzeigen (V1 / Bibliothekssystem)
+autonumber
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor Benutzer as user
+participant "Program" as prog
+participant "bibliothek : Bibliothek" as bib
+participant "_medien : MedienListe" as liste
+participant "medium : Medium" as med
+
+== Teil 1: Medium ausleihen (Option 5) ==
+user -> prog : Option "5" + Inventarnummer ("B-001")
+activate prog
+
+prog -> bib : Suchen("B-001")
+activate bib
+bib -> liste : GetEnumerator() [foreach]
+activate liste
+liste --> bib : medium (oder null)
+deactivate liste
+bib --> prog : m1
+deactivate bib
+
+alt m1 == null
+    prog --> user : "Nicht gefunden."
+else m1 != null
+    prog -> med : Ausleihen()
+    activate med
+    alt Physisches Medium (Buch / Zeitschrift / DVD)
+        rnote over med : Zustand ändert sich:\n_ausgeliehen = true
+        med --> prog : void
+    else EBook (überschrieben)
+        med --> prog : Hinweis (nicht physisch ausleihbar)
+    end
+    deactivate med
+
+    prog -> med : Beschreibung()
+    activate med
+    med --> prog : formatierter Text
+    deactivate med
+    prog --> user : Status anzeigen
+end
+deactivate prog
+
+== Teil 2: Nur ausgeliehene Medien anzeigen (Option 7) ==
+user -> prog : Option "7" wählen
+activate prog
+
+prog -> bib : GetMedienListe()
+activate bib
+bib --> prog : _medien
+deactivate bib
+
+create "it : AusgelieheneMedienIterator" as iter
+prog -> iter : new AusgelieheneMedienIterator(_medien)
+activate iter
+iter --> prog : it
+deactivate iter
+
+loop while it.MoveNext()
+    prog -> iter : MoveNext()
+    activate iter
+    iter -> liste : Count / this[_index]
+    activate liste
+    liste --> iter : medium
+    deactivate liste
+    iter -> med : IsAusgeliehen()
+    activate med
+    med --> iter : true / false
+    deactivate med
+    iter --> prog : true (wenn ausgeliehen)
+    deactivate iter
+
+    prog -> iter : Current
+    activate iter
+    iter --> prog : medium
+    deactivate iter
+
+    prog -> med : Beschreibung()
+    activate med
+    med --> prog : Text
+    deactivate med
+    prog --> user : "[AUSGELIEHEN] ..." anzeigen
+end
+
+prog -> iter : Dispose() [Ende using-Block]
+activate iter
+iter --> prog : void
+deactivate iter
+destroy iter
+prog --> user : Übersicht abgeschlossen
+
+deactivate prog
+@enduml
