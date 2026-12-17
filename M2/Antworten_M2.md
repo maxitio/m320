@@ -7,7 +7,7 @@ Aus dem bestehenden eigenen C#-Code wurden zwei konkrete Use Cases als UML-Seque
 1. **`BankSimulation_Transfer.puml` / `.png`** (aus `D1/BankSimulation`)
    - **Use Case:** *Transfer zwischen zwei Konten* (Menüpunkt 3, `Konto.UeberweisenAn`)
    - **Beteiligte Objekte:** `Benutzer`, `Program`, `bank : Bank`, `vonKonto : Konto`, `zuKonto : Konto`, `t1 : Transaktion`, `t2 : Transaktion`
-   - **Besonderheiten:** zeigt Objekt-zu-Objekt-Aufrufe (`FindeKonto`, `UeberweisenAn`, `Einzahlen`), **Eigenaufruf / Self-Call** (`vonKonto` ruft eigenes `Abheben(...)` auf), **Objekterzeugung** (`create t1`, `create t2`), **Rückgabewerte** (`-->`) sowie verschachtelte **Alternativen** (`alt` / `else`, z. B. genug Guthaben vs. Fehler).
+   - **Besonderheiten:** zeigt Objekt-zu-Objekt-Aufrufe (`FindeKonto`, `UeberweisenAn`, `Einzahlen`), **Eigenaufruf / Self-Call** (`vonKonto` ruft eigenes `Abheben(...)` auf), **Objekterzeugung** (`create t1`, `create t2`), **Rückgabewerte** (`-->`) sowie eine klare **Alternative** (`alt` / `else`: genug Guthaben vs. zu wenig Guthaben).
 
 2. **`Bibliothek_Ausleihe.puml` / `.png`** (aus `V1/Bibliothekssystem`)
    - **Use Cases:** *Medium ausleihen* (Option 5) & *Nur ausgeliehene Medien mit eigenem Iterator anzeigen* (Option 7)
@@ -54,7 +54,7 @@ Durch einen **Selbstaufruf (Self-Call / Self-Message)**: Der Pfeil startet auf d
 - **Beispiel im Code:** In `Konto.UeberweisenAn(...)` ruft das Objekt `vonKonto` seine eigene Methode `Abheben(...)` auf (`D1/BankSimulation/Konto.cs`).
 
 ### 6. Wie kann ich eine alternative Sequenz im Diagramm zeigen?
-Mit einem **kombinierten Fragment `alt`** (*Alternative*), das den bedingten Bereich einrahmt. Die einzelnen Zweige werden durch eine gestrichelte waagerechte Linie getrennt (`else`), und jeder Zweig erhält eine Bedingung (Guard) in eckigen Klammern, z. B. `[genug Guthaben]` und `[betrag <= 0 || betrag > _kontostand]`.
+Mit einem **kombinierten Fragment `alt`** (*Alternative*), das den bedingten Bereich einrahmt. Die einzelnen Zweige werden durch eine gestrichelte waagerechte Linie getrennt (`else`), und jeder Zweig erhält eine Bedingung (Guard) in eckigen Klammern, z. B. `[genug Guthaben (200 <= _kontostand)]` und `[zu wenig Guthaben (200 > _kontostand)]`.
 - **PlantUML-Syntax:**
   ```plantuml
   alt [Bedingung erfüllt]
